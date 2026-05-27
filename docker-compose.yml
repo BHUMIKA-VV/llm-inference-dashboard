@@ -24,7 +24,7 @@ services:
       RABBITMQ_DEFAULT_PASS: password
     ports:
       - "5672:5672"
-      - "15672:15672" # Management UI
+      - "15673:15672" # Management UI
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -42,9 +42,8 @@ services:
     environment:
       - DATABASE_URL=postgresql+asyncpg://user:password@db:5432/llm_dashboard
       - RABBITMQ_URL=amqp://user:password@rabbitmq:5672/
-      # Add LLM API keys here
-      # - OPENAI_API_KEY=your_key
-      # - GEMINI_API_KEY=your_key
+    env_file:
+      - ./src/.env
     depends_on:
       db:
         condition: service_healthy
@@ -60,6 +59,8 @@ services:
     environment:
       - DATABASE_URL=postgresql+asyncpg://user:password@db:5432/llm_dashboard
       - RABBITMQ_URL=amqp://user:password@rabbitmq:5672/
+    env_file:
+      - ./src/.env
     depends_on:
       db:
         condition: service_healthy
@@ -70,7 +71,7 @@ services:
     build:
       context: ./frontend
     ports:
-      - "5173:5173"
+      - "5175:5173"
     environment:
       - VITE_API_URL=http://localhost:8000
     volumes:
